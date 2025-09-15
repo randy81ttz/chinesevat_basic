@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>월간회계 챗봇 - 중국증치세 기초편</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display.swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 85vh;
+            max-height: 800px;
+            background-color: #D6E4E5;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .main-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+            color: #4A3728;
+            background: linear-gradient(135deg, #EFF8FF, #E0F0F8);
+            padding: 2rem;
+        }
+        .chat-header {
+            background-color: #A8C5D4;
+            color: #3C474D;
+            flex-shrink: 0;
+        }
+        .chat-body {
+            scroll-behavior: smooth;
+        }
+        .chat-bubble {
+            max-width: 100%;
+            word-wrap: break-word;
+        }
+        .chat-bubble.me {
+            background-color: #FEE500; /* 카카오톡 노란색 */
+            color: #3C1E1E;
+        }
+        .chat-bubble.you {
+            background-color: #FFFFFF;
+        }
+        .timestamp {
+            font-size: 0.7rem;
+            color: #6b7280;
+            flex-shrink: 0;
+        }
+        .chat-date-separator {
+            font-size: 0.75rem;
+            color: #ffffff;
+            background-color: #83A2B1;
+        }
+        .message-group {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+            max-width: 85%;
+        }
+        .message-group.me {
+            margin-left: auto;
+        }
+        .message-group.you {
+            margin-right: auto;
+        }
+        .message-group.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .controls {
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+<div class="app-container rounded-lg shadow-lg border">
+    <!-- Main Screen -->
+    <div id="main-screen" class="main-screen">
+        <div class="flex-grow flex flex-col justify-center items-center">
+            <h1 class="text-2xl font-bold text-gray-700">월간회계</h1>
+            <h2 class="text-xl font-bold mt-4 text-gray-800">중국증치세가 뭔가요(기초편)?</h2>
+        </div>
+        <button id="start-btn" class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-800 font-bold py-3 px-4 rounded-lg transition duration-300 mt-8 shadow-md">
+            시작하기
+        </button>
+    </div>
+
+    <!-- Chat Container (Initially Hidden) -->
+    <div id="chat-container" class="flex flex-col h-full" style="display: none;">
+        <!-- Chat Header -->
+        <div class="chat-header p-3 flex items-center shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            <h1 class="text-lg font-bold">회계그룹 한대리님</h1>
+        </div>
+
+        <!-- Chat Body -->
+        <div id="chat-body" class="flex-1 p-4 overflow-y-auto space-y-4 bg-[#D6E4E5]">
+            <!-- Date Separator -->
+            <div class="text-center my-2">
+                <span id="chat-date" class="chat-date-separator text-white px-3 py-1 rounded-full"></span>
+            </div>
+            <!-- Conversation Messages will be injected here by JS -->
+        </div>
+
+        <!-- Controls -->
+        <div class="controls p-4 bg-white border-t">
+            <button id="next-btn" class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-3 px-4 rounded-lg transition duration-300">
+                다음
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+const mainScreen = document.getElementById('main-screen');
+const startButton = document.getElementById('start-btn');
+const chatContainer = document.getElementById('chat-container');
+const chatBody = document.getElementById('chat-body');
+const nextButton = document.getElementById('next-btn');
+const chatDate = document.getElementById('chat-date');
+
+const today = new Date();
+const year = today.getFullYear();
+const month = today.getMonth() + 1;
+const day = today.getDate();
+const week = ['일', '월', '화', '수', '목', '금', '토'];
+const dayOfWeek = week[today.getDay()];
+chatDate.textContent = `${year}년 ${month}월 ${day}일 ${dayOfWeek}요일`;
+
+const messages = [
+    { from: 'me', name: '신입사원', time: '오후 3:00', text: "안녕하세요! 중국 '증치세'가 너무 어려워요. 우리가 중국에 수리서비스를 제공할 때도, 중국에서 우리에게 수리서비스를 제공할 때도 세금을 내야 한다는데, 왜 그런가요?" },
+    { from: 'you', name: '회계그룹 한대리님', time: '오후 3:01', text: "좋은 질문이에요! '중국'을 하나의 커다란 '놀이터'라고 상상해 보세요. 이 놀이터에는 아주 중요한 규칙이 하나 있어요." },
+    { from: 'you', name: '회계그룹 한대리님', time: '오후 3:02', text: "놀이터 규칙은 바로<br><b>'우리 놀이터와 관련된 모든 거래에서는 통행료(세금)를 내야 한다!'</b>는 거예요." },
+    { from: 'me', name: '신입사원', time: '오후 3:03', text: "'놀이터와 관련됐다'는 게 무슨 뜻인가요?" },
+    { from: 'you', name: '회계그룹 한대리님', time: '오후 3:04', text: "두 가지 경우만 기억하면 돼요.<br><br><b>1. 놀이터 안에서 돈을 낼 때</b><br>(중국관계사가 우리회사에게 수리비를 송금할 때)<br><br><b>2. 놀이터 안에서 일이 진행될 때</b><br>(우리회사가 요청한 수리서비스를 중국내에서 해줄 때)" },
+    { from: 'me', name: '신입사원', time: '오후 3:05', text: "아! 그러니까 돈을 내는 곳이 중국이거나, 일이 일어나는 곳이 중국이거나, 둘 중 하나만 해당돼도 '놀이터 규칙' 때문에 통행료(세금)를 내야 하는 거군요!" },
+    { from: 'you', name: '회계그룹 한대리님', time: '오후 3:06', text: "맞아요! 바로 그거예요. 그래서 우리가 서비스를 제공할 때(매출)도, 제공받을 때(매입)도 모두 중국에 증치세를 내게 되는 거랍니다. 중국 입장에선 모두 '우리 놀이터와 관련된 거래'니까요." },
+    { from: 'me', name: '신입사원', time: '오후 3:07', text: "그럼 우리가 낸 그 세금은 어떻게 되나요? 그냥 사라지는 돈인가요?" },
+    { from: 'you', name: '회계그룹 한대리님', time: '오후 3:08', text: "아니에요! 우리가 낸 세금을 회사의 '비용'으로 인정받을 수 있어요. 그러려면 꼭 필요한 게 있는데, 바로 '통행료 영수증'이죠." },
+    { from: 'you', name: '회계그룹 한대리님', time: '오후 3:09', text: "중국관계사에게 반드시 <b>'세금을 냈다는 공식 증명서'</b>를 받아야만, 우리가 낸 돈을 정식 비용으로 처리하고 세금 혜택을 받을 수 있어요. 이 영수증을 챙기는 게 가장 중요해요!" },
+    { from: 'me', name: '신입사원', time: '오후 3:10', text: "와! 이제 알겠습니다! 그럼 이것만 기억하면 되겠네요.<br><br><b>핵심 1:</b> 거래가 중국과 조금이라도 연관되면 (돈을 내거나, 일이 진행되거나) 우리는 중국에 증치세를 내야 한다.<br><br><b>핵심 2:</b> 낸 세금을 비용으로 인정받으려면, 반드시 '공식 세금영수증'을 챙겨야 한다." },
+    { from: 'you', name: '회계그룹 한대리님', time: '오후 3:11', text: "완벽해요! 그것만 알면 중국 증치세의 가장 중요한 기본 개념을 모두 이해한 거예요. 정말 수고 많으셨습니다!" }
+];
+
+let currentMessageIndex = 0;
+
+function showNextMessage() {
+    if (currentMessageIndex >= messages.length) {
+        return;
+    }
+
+    const msg = messages[currentMessageIndex];
+    const messageGroup = document.createElement('div');
+
+    if (msg.from === 'me') {
+        messageGroup.className = 'message-group me';
+        messageGroup.innerHTML = `
+            <div class="flex flex-col items-end">
+                <p class="text-xs font-medium text-gray-800 mr-1 mb-1">${msg.name}</p>
+                <div class="flex items-end justify-end">
+                    <span class="timestamp mr-2">${msg.time}</span>
+                    <div class="chat-bubble me p-3 rounded-lg">
+                        <p class="text-sm"></p>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        messageGroup.className = 'message-group you';
+        messageGroup.innerHTML = `
+            <div class="flex flex-col items-start">
+                <p class="text-xs font-medium text-gray-800 ml-1 mb-1">${msg.name}</p>
+                <div class="flex items-end">
+                    <div class="chat-bubble you p-3 rounded-lg shadow">
+                        <p class="text-sm"></p>
+                    </div>
+                    <span class="timestamp ml-2">${msg.time}</span>
+                </div>
+            </div>
+        `;
+    }
+
+    chatBody.appendChild(messageGroup);
+    
+    // Process innerHTML for proper rendering of HTML tags like <br> and <b>
+    const textElement = messageGroup.querySelector('.text-sm');
+    textElement.innerHTML = msg.text;
+
+    setTimeout(() => {
+        messageGroup.classList.add('visible');
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }, 10);
+
+    currentMessageIndex++;
+
+    if (currentMessageIndex >= messages.length) {
+        nextButton.textContent = '핵심 내용 모두 보기 완료';
+        nextButton.disabled = true;
+        nextButton.classList.remove('hover:bg-yellow-500');
+        nextButton.classList.add('bg-gray-400', 'cursor-not-allowed');
+    }
+}
+
+startButton.addEventListener('click', () => {
+    mainScreen.style.display = 'none';
+    chatContainer.style.display = 'flex';
+    showNextMessage();
+});
+
+nextButton.addEventListener('click', showNextMessage);
+
+</script>
+</body>
+</html>
